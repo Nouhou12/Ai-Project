@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f8f5">
+  <title>Findwise — Find what you're looking for</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <h1>AI in Project <span>Risk &amp; Safety</span></h1>
+
+    <form class="search-form" id="search-form" role="search">
+      <svg class="search-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"></circle>
+        <path d="m15.5 15.5 4.1 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      </svg>
+      <input id="search" type="search" name="q" placeholder="Search platforms, vendors, risk types, integrations..." aria-label="Search platform data" required autofocus>
+      <button type="submit">Search</button>
+    </form>
+
+    <p class="search-status" id="search-status" aria-live="polite"></p>
+    <section class="search-results" id="search-results" aria-label="Search results"></section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
