@@ -8,6 +8,25 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <dialog class="consent-dialog" id="consent-dialog" aria-labelledby="consent-title">
+    <section id="consent-request">
+      <h2 id="consent-title">Personalize your search?</h2>
+      <p>With your permission, we’ll collect your email address and industry. Your industry will be used to prioritize matching platform results, and your email will be kept only in this browser session as an identifier. Neither is sent to a server or saved.</p>
+      <div class="consent-actions">
+        <button class="consent-accept" id="consent-accept" type="button">Agree and continue</button>
+        <button class="consent-decline" id="consent-decline" type="button">Continue without personalization</button>
+      </div>
+    </section>
+    <form class="profile-form" id="profile-form" hidden>
+      <h2>Set up personalized search</h2>
+      <label for="profile-email">Email address</label>
+      <input id="profile-email" name="email" type="email" autocomplete="email" required>
+      <label for="profile-industry">Industry</label>
+      <input id="profile-industry" name="industry" type="text" autocomplete="organization-title" required>
+      <button class="consent-accept" type="submit">Save for this session</button>
+    </form>
+  </dialog>
+
   <main class="page">
     <h1>AI in Project <span>Risk &amp; Safety</span></h1>
 

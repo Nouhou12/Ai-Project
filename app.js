@@ -2,8 +2,14 @@ const searchForm = document.querySelector("#search-form");
 const searchInput = document.querySelector("#search");
 const searchStatus = document.querySelector("#search-status");
 const searchResults = document.querySelector("#search-results");
+const consentDialog = document.querySelector("#consent-dialog");
+const consentRequest = document.querySelector("#consent-request");
+const consentAccept = document.querySelector("#consent-accept");
+const consentDecline = document.querySelector("#consent-decline");
+const profileForm = document.querySelector("#profile-form");
 
 let records = null;
+let personalization = null;
 
 function parseDelimitedText(text, delimiter = ";") {
   const rows = [];
@@ -128,20 +134,32 @@ function renderResults(matches) {
   }
 }
 
+function filterRecords(rows, query = "") {
+  const normalizedQuery = query.toLocaleLowerCase();
+  const normalizedIndustry = personalization?.industry.toLocaleLowerCase();
+
+  return rows.filter((row) => {
+    const matchesIndustry = !normalizedIndustry
+      || (row["Target Industries"] || "").toLocaleLowerCase().includes(normalizedIndustry);
+    const matchesQuery = !normalizedQuery
+      || Object.values(row).some((value) =>
+        value !== null && String(value).toLocaleLowerCase().includes(normalizedQuery)
+      );
+
+    return matchesIndustry && matchesQuery;
+  });
+}
+
 searchForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   searchResults.replaceChildren();
 
-  const query = searchInput.value.trim().toLocaleLowerCase();
+  const query = searchInput.value.trim();
 
   searchStatus.textContent = "Searching platforms...";
   try {
     const rows = await fetchRecords();
-    const matches = query ? rows.filter((row) =>
-      Object.values(row).some((value) =>
-        value !== null && String(value).toLocaleLowerCase().includes(query)
-      )
-    ) : rows;
+    const matches = filterRecords(rows, query);
 
     renderResults(matches);
     searchStatus.textContent = matches.length
@@ -159,8 +177,9 @@ searchInput.addEventListener("input", async () => {
 
   try {
     const rows = await fetchRecords();
-    renderResults(rows);
-    searchStatus.textContent = `${rows.length} platform${rows.length === 1 ? "" : "s"} shown.`;
+    const matches = filterRecords(rows);
+    renderResults(matches);
+    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown.`;
   } catch (error) {
     searchStatus.textContent = error instanceof Error
       ? error.message
@@ -172,8 +191,9 @@ searchForm.addEventListener("reset", async () => {
   searchStatus.textContent = "Loading all platforms...";
   try {
     const rows = await fetchRecords();
-    renderResults(rows);
-    searchStatus.textContent = `${rows.length} platform${rows.length === 1 ? "" : "s"} shown.`;
+    const matches = filterRecords(rows);
+    renderResults(matches);
+    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown.`;
   } catch (error) {
     searchStatus.textContent = error instanceof Error
       ? error.message
@@ -182,11 +202,46 @@ searchForm.addEventListener("reset", async () => {
 });
 
 window.addEventListener("DOMContentLoaded", async () => {
+  consentDialog.showModal();
   searchStatus.textContent = "Loading all platforms...";
   try {
     const rows = await fetchRecords();
-    renderResults(rows);
-    searchStatus.textContent = `${rows.length} platform${rows.length === 1 ? "" : "s"} shown.`;
+    const matches = filterRecords(rows);
+    renderResults(matches);
+    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown.`;
+  } catch (error) {
+    searchStatus.textContent = error instanceof Error
+      ? error.message
+      : "Could not load the platform data.";
+  }
+});
+
+consentAccept.addEventListener("click", () => {
+  consentRequest.hidden = true;
+  profileForm.hidden = false;
+  document.querySelector("#profile-email").focus();
+});
+
+consentDecline.addEventListener("click", () => {
+  consentDialog.close();
+});
+
+profileForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const formData = new FormData(profileForm);
+  personalization = {
+    email: String(formData.get("email")).trim(),
+    industry: String(formData.get("industry")).trim(),
+  };
+  consentDialog.close();
+  searchStatus.textContent = "Loading personalized results...";
+
+  try {
+    const rows = await fetchRecords();
+    const matches = filterRecords(rows);
+    renderResults(matches);
+    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown for ${personalization.industry}.`;
   } catch (error) {
     searchStatus.textContent = error instanceof Error
       ? error.message

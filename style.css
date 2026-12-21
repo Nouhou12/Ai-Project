@@ -159,6 +159,99 @@ h1 span {
   overflow-wrap: anywhere;
 }
 
+.consent-dialog {
+  width: min(100% - 32px, 480px);
+  padding: 28px;
+  border: 1px solid #e6e7df;
+  border-radius: 8px;
+  color: #20231f;
+  box-shadow: 0 16px 48px rgb(32 35 31 / 18%);
+}
+
+.consent-dialog::backdrop {
+  background: rgb(32 35 31 / 48%);
+}
+
+.consent-dialog h2 {
+  margin: 0 0 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  font-weight: 400;
+}
+
+.consent-dialog p {
+  margin: 0;
+  color: #63685f;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.consent-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.consent-dialog button {
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.consent-accept {
+  background: #244b3a;
+  color: #fff;
+}
+
+.consent-accept:hover {
+  background: #193b2c;
+}
+
+.consent-decline {
+  background: #f1f2ed;
+  color: #20231f;
+}
+
+.consent-dialog button:focus-visible,
+.profile-form input:focus-visible {
+  outline: 3px solid #9bab8e;
+  outline-offset: 3px;
+}
+
+.profile-form {
+  display: grid;
+  gap: 9px;
+}
+
+.profile-form[hidden] {
+  display: none;
+}
+
+.profile-form label {
+  margin-top: 8px;
+  color: #63685f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-form input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e6e7df;
+  border-radius: 6px;
+  color: #20231f;
+  font: inherit;
+}
+
+.profile-form button {
+  margin-top: 12px;
+}
+
 @media (max-width: 520px) {
   .page {
     padding: 36px 20px;
