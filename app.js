@@ -7,6 +7,7 @@ const consentRequest = document.querySelector("#consent-request");
 const consentAccept = document.querySelector("#consent-accept");
 const consentDecline = document.querySelector("#consent-decline");
 const profileForm = document.querySelector("#profile-form");
+const profileIndustry = document.querySelector("#profile-industry");
 
 let records = null;
 let personalization = null;
@@ -219,6 +220,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 consentAccept.addEventListener("click", () => {
   consentRequest.hidden = true;
   profileForm.hidden = false;
+  consentDialog.setAttribute("aria-labelledby", "profile-title");
   document.querySelector("#profile-email").focus();
 });
 
@@ -226,13 +228,24 @@ consentDecline.addEventListener("click", () => {
   consentDialog.close();
 });
 
+profileIndustry.addEventListener("input", () => {
+  profileIndustry.setCustomValidity("");
+});
+
 profileForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const formData = new FormData(profileForm);
+  const industry = String(formData.get("industry")).trim();
+  if (!industry) {
+    profileIndustry.setCustomValidity("Please enter your industry.");
+    profileIndustry.reportValidity();
+    return;
+  }
+
   personalization = {
     email: String(formData.get("email")).trim(),
-    industry: String(formData.get("industry")).trim(),
+    industry,
   };
   consentDialog.close();
   searchStatus.textContent = "Loading personalized results...";
