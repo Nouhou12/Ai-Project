@@ -4,44 +4,107 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f8f8f5">
-  <title>Findwise — Find what you're looking for</title>
+  <title>Findwise — Find management tools</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <dialog class="consent-dialog" id="consent-dialog" aria-labelledby="consent-title">
-    <section id="consent-request">
-      <h2 id="consent-title">Personalize your search?</h2>
-      <p>With your permission, we’ll collect your email address and industry. Your industry will filter the platform results, and your email will identify this session only. Both stay in this page’s memory and are not sent to a server or saved.</p>
-      <div class="consent-actions">
-        <button class="consent-accept" id="consent-accept" type="button">Agree and continue</button>
-        <button class="consent-decline" id="consent-decline" type="button">Continue without personalization</button>
-      </div>
-    </section>
-    <form class="profile-form" id="profile-form" hidden>
-      <h2 id="profile-title">Set up personalized search</h2>
-      <label for="profile-email">Email address</label>
-      <input id="profile-email" name="email" type="email" autocomplete="email" required>
-      <label for="profile-industry">Industry</label>
-      <input id="profile-industry" name="industry" type="text" autocomplete="off" required>
-      <button class="consent-accept" type="submit">Save for this session</button>
-    </form>
+  <dialog class="privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-title" aria-describedby="privacy-summary">
+    <div class="privacy-content">
+      <p class="eyebrow">Privacy notice</p>
+      <h2 id="privacy-title">Your data stays in your browser</h2>
+      <p id="privacy-summary">This app uses your industry, selected management areas, and search terms only to filter the platform catalog on this page. These choices are not sent to or stored by the app.</p>
+      <details>
+        <summary>Data protection details</summary>
+        <ul>
+          <li>The app does not ask for your name or email, and does not use analytics or advertising cookies.</li>
+          <li>The platform catalog is loaded from this website. Your filters and searches are not included in that request.</li>
+          <li>Website hosting providers may process connection data, such as your IP address, to deliver this page.</li>
+          <li>Platform links open third-party websites that have their own privacy practices.</li>
+        </ul>
+      </details>
+      <form method="dialog">
+        <button class="privacy-continue" type="submit" autofocus>Continue to Findwise</button>
+      </form>
+    </div>
   </dialog>
 
   <main class="page">
-    <h1>AI in Project <span>Risk &amp; Safety</span></h1>
+    <header class="page-heading">
+      <p class="eyebrow">Findwise · Management software directory</p>
+      <h1>Find the right <span>management tools</span></h1>
+      <p class="intro">Choose your industry and the management areas you want to explore.</p>
+    </header>
+
+    <form class="discovery-form" id="discovery-form">
+      <label class="industry-label" for="industry">Which industry do you belong to?</label>
+      <select id="industry" name="industry">
+        <option value="">All industries</option>
+        <option>Aerospace &amp; Defense</option>
+        <option>Construction</option>
+        <option>Defense</option>
+        <option>Energy</option>
+        <option>Engineering</option>
+        <option>Financial Services</option>
+        <option>Government</option>
+        <option>Healthcare</option>
+        <option>Infrastructure</option>
+        <option>Life Sciences</option>
+        <option>Manufacturing</option>
+        <option>Mining</option>
+        <option>Oil &amp; Gas</option>
+        <option>Professional Services</option>
+        <option>Public Sector</option>
+        <option>Rail</option>
+        <option>Retail</option>
+        <option>Software</option>
+        <option>Telecom</option>
+        <option>Transportation</option>
+        <option>Utilities</option>
+      </select>
+
+      <fieldset class="tool-choices">
+        <legend>What management tools are you looking for?</legend>
+        <div class="tool-grid">
+          <label class="tool-choice">
+            <input type="checkbox" name="tool" value="project-risk">
+            <span><strong>Project Risk &amp; Safety</strong><small>Identify and manage project risks</small></span>
+          </label>
+          <label class="tool-choice">
+            <input type="checkbox" name="tool" value="quality">
+            <span><strong>Quality Management</strong><small>Quality processes, audits, and standards</small></span>
+          </label>
+          <label class="tool-choice">
+            <input type="checkbox" name="tool" value="health-safety">
+            <span><strong>Health &amp; Safety Management</strong><small>Workplace safety and EHS</small></span>
+          </label>
+          <label class="tool-choice">
+            <input type="checkbox" name="tool" value="sustainability">
+            <span><strong>Sustainability Management</strong><small>Environmental and sustainability goals</small></span>
+          </label>
+          <label class="tool-choice">
+            <input type="checkbox" name="tool" value="stakeholder">
+            <span><strong>Stakeholder Management</strong><small>Stakeholder engagement and communications</small></span>
+          </label>
+        </div>
+      </fieldset>
+      <button class="discover-button" type="submit">Show matching tools</button>
+    </form>
 
     <form class="search-form" id="search-form" role="search">
       <svg class="search-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"></circle>
         <path d="m15.5 15.5 4.1 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
       </svg>
-      <input id="search" type="search" name="q" placeholder="Search platforms, vendors, risk types, integrations..." aria-label="Search platform data" required autofocus>
+      <input id="search" type="search" name="q" placeholder="Search platforms, vendors, risk types, integrations..." aria-label="Search platform data">
       <button type="submit">Search</button>
     </form>
 
     <p class="search-status" id="search-status" aria-live="polite"></p>
     <section class="search-results" id="search-results" aria-label="Search results"></section>
   </main>
+  <footer class="site-footer">
+    <button class="privacy-link" id="privacy-open" type="button">Privacy &amp; data protection</button>
+  </footer>
   <script src="app.js"></script>
 </body>
 </html>

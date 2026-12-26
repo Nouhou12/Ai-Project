@@ -2,15 +2,20 @@ const searchForm = document.querySelector("#search-form");
 const searchInput = document.querySelector("#search");
 const searchStatus = document.querySelector("#search-status");
 const searchResults = document.querySelector("#search-results");
-const consentDialog = document.querySelector("#consent-dialog");
-const consentRequest = document.querySelector("#consent-request");
-const consentAccept = document.querySelector("#consent-accept");
-const consentDecline = document.querySelector("#consent-decline");
-const profileForm = document.querySelector("#profile-form");
-const profileIndustry = document.querySelector("#profile-industry");
+const discoveryForm = document.querySelector("#discovery-form");
+const privacyDialog = document.querySelector("#privacy-dialog");
+const privacyOpen = document.querySelector("#privacy-open");
 
 let records = null;
 let personalization = null;
+
+const toolKeywords = {
+  "project-risk": ["project risk", "risk management", "risk register", "risk assessment", "risque"],
+  quality: ["quality management", "quality assurance", "quality control", "qualit", "iso 9001", "qms"],
+  "health-safety": ["safety", "health and safety", "health & safety", "ehs", "hse", "osha", "sant", "securit", "danger", "hazard", "gestion globale", "gestion ehs", "gestion hse"],
+  sustainability: ["sustain", "durab", "environmental management", "iso 14001", "esg", "carbon"],
+  stakeholder: ["stakeholder", "parties prenantes", "community engagement", "public consultation"],
+};
 
 function parseDelimitedText(text, delimiter = ";") {
   const rows = [];
@@ -138,18 +143,59 @@ function renderResults(matches) {
 function filterRecords(rows, query = "") {
   const normalizedQuery = query.toLocaleLowerCase();
   const normalizedIndustry = personalization?.industry.toLocaleLowerCase();
+  const selectedTools = personalization?.tools || [];
 
   return rows.filter((row) => {
+    const searchableText = Object.values(row).join(" ").toLocaleLowerCase();
+    const industryText = [
+      row["Target Industries"],
+      row["AI Risk Approach"],
+      row["Category"],
+    ].join(" ").toLocaleLowerCase();
     const matchesIndustry = !normalizedIndustry
-      || (row["Target Industries"] || "").toLocaleLowerCase().includes(normalizedIndustry);
+      || industryText.includes(normalizedIndustry);
     const matchesQuery = !normalizedQuery
       || Object.values(row).some((value) =>
         value !== null && String(value).toLocaleLowerCase().includes(normalizedQuery)
       );
+    const matchesTool = selectedTools.length === 0
+      || selectedTools.some((tool) =>
+        toolKeywords[tool].some((keyword) => searchableText.includes(keyword))
+      );
 
-    return matchesIndustry && matchesQuery;
+    return matchesIndustry && matchesQuery && matchesTool;
   });
 }
+
+async function showFilteredResults() {
+  searchResults.replaceChildren();
+  searchStatus.textContent = "Loading matching platforms...";
+
+  try {
+    const rows = await fetchRecords();
+    const matches = filterRecords(rows, searchInput.value.trim());
+    renderResults(matches);
+    if (matches.length) {
+      searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown.`;
+    } else {
+      searchStatus.textContent = "No matching tools found. Try a different industry or management area.";
+    }
+  } catch (error) {
+    searchStatus.textContent = error instanceof Error
+      ? error.message
+      : "Could not load the platform data.";
+  }
+}
+
+discoveryForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(discoveryForm);
+  personalization = {
+    industry: String(formData.get("industry") || ""),
+    tools: formData.getAll("tool").map(String),
+  };
+  showFilteredResults();
+});
 
 searchForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -176,88 +222,21 @@ searchForm.addEventListener("submit", async (event) => {
 searchInput.addEventListener("input", async () => {
   if (searchInput.value.trim()) return;
 
-  try {
-    const rows = await fetchRecords();
-    const matches = filterRecords(rows);
-    renderResults(matches);
-    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown.`;
-  } catch (error) {
-    searchStatus.textContent = error instanceof Error
-      ? error.message
-      : "Could not load the platform data.";
-  }
+  showFilteredResults();
 });
 
 searchForm.addEventListener("reset", async () => {
   searchStatus.textContent = "Loading all platforms...";
-  try {
-    const rows = await fetchRecords();
-    const matches = filterRecords(rows);
-    renderResults(matches);
-    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown.`;
-  } catch (error) {
-    searchStatus.textContent = error instanceof Error
-      ? error.message
-      : "Could not load the platform data.";
+  showFilteredResults();
+});
+
+privacyOpen.addEventListener("click", () => {
+  if (!privacyDialog.open) {
+    privacyDialog.showModal();
   }
 });
 
 window.addEventListener("DOMContentLoaded", async () => {
-  consentDialog.showModal();
-  searchStatus.textContent = "Loading all platforms...";
-  try {
-    const rows = await fetchRecords();
-    const matches = filterRecords(rows);
-    renderResults(matches);
-    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown.`;
-  } catch (error) {
-    searchStatus.textContent = error instanceof Error
-      ? error.message
-      : "Could not load the platform data.";
-  }
-});
-
-consentAccept.addEventListener("click", () => {
-  consentRequest.hidden = true;
-  profileForm.hidden = false;
-  consentDialog.setAttribute("aria-labelledby", "profile-title");
-  document.querySelector("#profile-email").focus();
-});
-
-consentDecline.addEventListener("click", () => {
-  consentDialog.close();
-});
-
-profileIndustry.addEventListener("input", () => {
-  profileIndustry.setCustomValidity("");
-});
-
-profileForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const formData = new FormData(profileForm);
-  const industry = String(formData.get("industry")).trim();
-  if (!industry) {
-    profileIndustry.setCustomValidity("Please enter your industry.");
-    profileIndustry.reportValidity();
-    return;
-  }
-
-  personalization = {
-    email: String(formData.get("email")).trim(),
-    industry,
-  };
-  consentDialog.close();
-  searchStatus.textContent = "Loading personalized results...";
-
-  try {
-    const rows = await fetchRecords();
-    const matches = filterRecords(rows);
-    renderResults(matches);
-    searchStatus.textContent = `${matches.length} platform${matches.length === 1 ? "" : "s"} shown for ${personalization.industry}.`;
-  } catch (error) {
-    searchStatus.textContent = error instanceof Error
-      ? error.message
-      : "Could not load the platform data.";
-  }
+  privacyDialog.showModal();
+  showFilteredResults();
 });
